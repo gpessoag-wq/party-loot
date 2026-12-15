@@ -1,0 +1,18 @@
+# When a GitHub release is published (tag v1.2.3), build the zip and attach module.json + zip.
+name: Release
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package module
+        run: zip -r party-loot.zip . -x ".git/*" ".github/*"
+      - name: Attach files to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" module.json party-loot.zip --clobber
