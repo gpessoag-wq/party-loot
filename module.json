@@ -1,0 +1,51 @@
+{
+  "id": "party-loot",
+  "title": "Party Loot — Pathfinder 1e",
+  "description": "Party Loot v0.6: parallel guided treasure rolls, shared stash with filters, claims, undo transfers, editable items, mapping, party permissions, session dashboard, presets, configurable loot weights, history export and PF1e schema preflight, controlled item migration, stash and party audits, safer transfers, backup checks for Pathfinder 1e / Foundry 13.",
+  "version": "0.7.0",
+  "authors": [
+    {
+      "name": "Gabriel",
+      "url": "https://github.com/gpessoag-wq"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "esmodules": [
+    "scripts/party-loot.js"
+  ],
+  "styles": [
+    "styles/party-loot.css"
+  ],
+  "socket": true,
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "flags": {
+    "party-loot": {
+      "source": "THE TRUE TABLES OF RANDOM LOOT.xlsx"
+    }
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf1",
+        "type": "system",
+        "compatibility": {
+          "minimum": "11",
+          "verified": "11.11"
+        }
+      }
+    ]
+  },
+  "url": "https://github.com/gpessoag-wq/party-loot",
+  "manifest": "https://github.com/gpessoag-wq/party-loot/releases/latest/download/module.json",
+  "download": "https://github.com/gpessoag-wq/party-loot/releases/download/v0.7.0/party-loot.zip",
+  "license": "LICENSE"
+}
