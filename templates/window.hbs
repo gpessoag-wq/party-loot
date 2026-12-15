@@ -1,0 +1,224 @@
+<div class="party-loot-app" style="{{themeStyles}}">
+  <div class="pl-shell">
+    <aside class="pl-sidebar" aria-label="Party Loot navigation">
+      <div class="pl-brand">
+        <div class="pl-brand-icon"><i class="fas fa-gem"></i></div>
+        <div class="pl-brand-copy"><strong>PARTY LOOT</strong><small>PATHFINDER 1E</small></div>
+      </div>
+      <nav class="pl-tabs" aria-label="Sections">
+        <span class="pl-nav-label">PLAY</span>
+        <button type="button" title="Guided Rolls" data-tab="roll" class="{{#if onRoll}}active{{/if}}" {{#if onRoll}}aria-current="page"{{/if}}><i class="fas fa-dice-d20"></i><span>Guided Rolls</span>{{#if wizard.active}}<b class="pl-nav-live"></b>{{/if}}</button>
+        <button type="button" title="Party Stash" data-tab="stash" class="{{#if onStash}}active{{/if}}" {{#if onStash}}aria-current="page"{{/if}}><i class="fas fa-box-open"></i><span>Party Stash</span></button>
+        <button type="button" title="History" data-tab="history" class="{{#if onHistory}}active{{/if}}" {{#if onHistory}}aria-current="page"{{/if}}><i class="fas fa-history"></i><span>History</span></button>
+        <span class="pl-nav-label">REFERENCE</span>
+        <button type="button" title="Roll Tables" data-tab="tables" class="{{#if onTables}}active{{/if}}" {{#if onTables}}aria-current="page"{{/if}}><i class="fas fa-list"></i><span>Roll Tables</span></button>
+        <button type="button" title="Original Spreadsheet" data-tab="raw" class="{{#if onRaw}}active{{/if}}" {{#if onRaw}}aria-current="page"{{/if}}><i class="fas fa-book"></i><span>Spreadsheet</span></button>
+        <span class="pl-nav-label">SETTINGS</span>
+        <button type="button" title="Party Members" data-tab="party" class="{{#if onParty}}active{{/if}}" {{#if onParty}}aria-current="page"{{/if}}><i class="fas fa-user-friends"></i><span>Party Members</span></button>
+        <button type="button" title="Appearance" data-tab="theme" class="{{#if onTheme}}active{{/if}}" {{#if onTheme}}aria-current="page"{{/if}}><i class="fas fa-palette"></i><span>Appearance</span></button>
+      </nav>
+      <div class="pl-sidebar-footer"><i class="fas fa-layer-group"></i> The True Tables<br>of Random Loot</div>
+    </aside>
+    <div class="pl-workspace">
+      <header class="pl-header">
+        <div class="pl-heading"><h2>Party Loot</h2><span>Foundry VTT 11 <span class="pl-header-sep">/</span> Pathfinder 1e</span></div>
+        <div class="pl-header-actions">
+          <div class="pl-headstatus {{#unless gmActive}}pl-offline{{/unless}}"><i class="fas fa-circle"></i> {{#if gmActive}}GM online{{else}}GM offline{{/if}}</div>
+          {{#if isGM}}<button type="button" class="pl-open-all" data-action="open-all" title="Open Party Loot for all connected players"><i class="fas fa-users"></i><span>Open for everyone</span></button>{{/if}}
+        </div>
+      </header>
+      {{#if hasParty}}
+      <div class="pl-party-strip" aria-label="Pinned party members">
+        <span class="pl-party-strip-label"><i class="fas fa-users"></i> PARTY</span>
+        <div class="pl-pinned-list">
+          {{#each partyMembers}}<button type="button" class="pl-pinned-member" data-action="party-open" data-id="{{id}}" title="Open {{name}}" {{#unless canOpen}}disabled{{/unless}}><img src="{{img}}" alt=""/><span>{{name}}</span></button>{{/each}}
+        </div>
+        <button type="button" class="pl-party-strip-edit" data-action="party-tab" title="View party roster"><i class="fas fa-cog"></i></button>
+      </div>
+      {{/if}}
+  <main class="pl-main">
+    {{#if onRoll}}
+      <div class="pl-roll-heading">
+        <div><span class="pl-eyebrow"><i class="fas fa-dice-d20"></i> SHARED ROLL SESSION</span><h3>Guided Treasure Rolls</h3><p>One roll at a time. Follow every result and see exactly what happens next.</p></div>
+        <span class="pl-session-pill {{#if wizard.active}}is-live{{/if}}"><i class="fas fa-circle"></i> {{#if wizard.active}}SESSION IN PROGRESS{{else}}{{#if wizard.complete}}SESSION COMPLETE{{else}}READY TO ROLL{{/if}}{{/if}}</span>
+      </div>
+      <div class="pl-session-switch">
+        <label><i class="fas fa-layer-group"></i> SESSION
+          <select data-control="session">{{#each sessionChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{else}}<option value="">No sessions yet</option>{{/each}}</select>
+        </label>
+        {{#if wizard.active}}<button type="button" data-action="new-session"><i class="fas fa-plus"></i> {{#if showSetup}}Hide setup{{else}}New session{{/if}}</button>{{/if}}
+      </div>
+      {{#if hasActiveSessions}}
+      <section class="pl-session-dashboard" aria-label="Active sessions dashboard">
+        <div class="pl-section-bar"><strong><i class="fas fa-th-large"></i> SESSION DASHBOARD</strong><small>{{activeSessions.length}} live session(s) · anyone can watch</small></div>
+        <div class="pl-session-cards">{{#each activeSessions}}
+          <button type="button" class="pl-session-card {{#if watched}}is-selected{{/if}}" data-action="dashboard-watch" data-id="{{id}}" title="Watch this shared session"><strong><i class="fas fa-dice-d20"></i> {{owner}}</strong><small>Dice: {{roller}} · Step {{step}}</small><span>{{phase}}</span></button>
+        {{/each}}</div>
+      </section>{{/if}}
+      <div class="pl-roll-grid">
+        <section class="pl-panel pl-roll-control">
+          {{#if wizard}}
+            <div class="pl-wizard-card">
+              <div class="pl-wizard-title">
+                <div class="pl-session-owner"><span class="pl-overline">SESSION STARTED BY</span><strong><i class="fas fa-user-circle"></i> {{wizard.ownerName}}</strong><span class="pl-roller-tag"><i class="fas fa-dice-d20"></i> Rolling: <b>{{wizard.rollerName}}</b></span></div>
+                <div class="pl-session-meta"><span>{{wizard.category}}</span><strong>{{wizard.grade}}</strong></div>
+              </div>
+              {{#if wizard.active}}
+                <div class="pl-step-status"><span class="pl-step-indicator">STEP {{wizard.step}}</span><span class="pl-roll-label">{{wizard.phaseLabel}}</span><span class="pl-wizard-mode">{{wizard.mode}}</span></div>
+                {{#unless canDrive}}<div class="pl-roller-notice"><span><i class="fas fa-eye"></i> You are watching <b>{{wizard.rollerName}}</b> roll. Want to take the next turn?</span><button type="button" data-action="wizard-claim" {{#unless canRoll}}disabled{{/unless}}><i class="fas fa-hand-paper"></i> Take the Dice</button></div>{{else}}<div class="pl-roller-notice is-roller"><i class="fas fa-check-circle"></i> You have the dice. Your next roll will be visible to the whole group.</div>{{/unless}}
+                <div class="pl-wizard-prompt">
+                  <span class="pl-overline">NEXT ACTION</span>
+                  <strong>{{wizard.prompt}}</strong>
+                  <div class="pl-die-preview"><i class="fas fa-dice-d20"></i> {{wizard.diceLabel}}</div>
+                </div>
+                {{#if wizard.isSpell}}
+                  <div class="pl-filterrow"><label>PF1e Compendium Spell
+                    <select data-control="spellUuid"><option value="">Roll for a random spell</option>{{#each spellChoices}}<option value="{{uuid}}">{{name}}</option>{{/each}}</select></label>
+                    <label>Or record a spell name for later review<input data-control="spellName" placeholder="Optional (reference-only)"></label>
+                  </div>
+                  {{#unless hasSpellChoices}}<p class="pl-alert">No matching spells were found. Continue to create a reference-only spell item, or enter a name to review later.</p>{{/unless}}
+                  <p class="pl-note">Spells are filtered by level. For potions and oils, confirm range, targets, and eligibility before using the item.</p>
+                {{/if}}
+                {{#if wizard.isBase}}
+                  {{#if isGM}}<label class="pl-inline-field">Custom base equipment (optional)<input data-control="baseName" placeholder="e.g., Bastard Sword, Full Plate..."></label>{{/if}}
+                  <p class="pl-note">The base item is selected from a supplemental equipment list. If a matching PF1e compendium entry exists, the module attempts to create a native item with its enhancement bonus.</p>
+                {{/if}}
+                {{#if isGM}}<label class="pl-inline-field pl-manual-die">Manual die result (optional)<input type="number" min="1" {{#if wizard.faces}}max="{{wizard.faces}}"{{/if}} data-control="manualDice" placeholder="Leave blank to roll in Foundry"></label>{{/if}}
+                <div class="pl-wizard-actions">
+                  <button type="button" class="pl-primary pl-roll-next" data-action="wizard-next" {{#unless canDrive}}disabled{{/unless}} {{#unless gmActive}}disabled{{/unless}} {{#if busy}}disabled{{/if}}><i class="fas fa-dice-d20"></i> {{#if wizard.isSpell}}ROLL / CONFIRM SPELL{{else}}ROLL {{wizard.diceLabel}}{{/if}} <i class="fas fa-arrow-right"></i></button>
+                  {{#if wizard.tableId}}<button type="button" data-action="wizard-table" title="Open the current table"><i class="fas fa-table"></i> View: {{wizard.tableName}}</button>{{/if}}
+                  {{#if canManage}}<button type="button" class="pl-cancel" data-action="wizard-cancel"><i class="fas fa-times"></i> Close session</button>{{/if}}
+                </div>
+              {{else}}
+                {{#if wizard.complete}}<div class="pl-wizard-finished pl-summary-card"><span class="pl-overline"><i class="fas fa-check-circle"></i> TREASURE REVEALED</span><strong>{{wizard.result}}</strong><div class="pl-summary-tags"><span>{{wizard.category}}</span><span>{{wizard.grade}}</span><span>{{wizard.step}} steps</span></div><p>The result was announced in chat. The complete sequence is preserved in this session's roll log.</p><button type="button" data-tab="stash"><i class="fas fa-box-open"></i> Open Party Stash</button></div>{{/if}}
+                {{#if wizard.blocked}}<p class="pl-alert">This table cannot continue automatically. Review the roll log and choose a different table.</p>{{/if}}
+                {{#if canManage}}<button type="button" data-action="wizard-archive"><i class="fas fa-archive"></i> Remove session</button>{{/if}}
+              {{/if}}
+            </div>
+          {{/if}}
+          {{#if showSetup}}
+            <div class="pl-setup-header"><span class="pl-overline">NEW TREASURE SESSION</span><h4>Choose your rolling style</h4></div>
+            <div class="pl-mode-options" role="group" aria-label="Roll mode">
+              <label class="pl-mode-choice {{#if modeFull}}selected{{/if}}"><input type="radio" name="plMode" value="full" data-control="mode" {{#if modeFull}}checked{{/if}}/><strong><i class="fas fa-dice-d20"></i> Fully Guided</strong><small>Roll every decision, including Minor / Medium / Major, category, and weapon or shield type. No setup needed.</small></label>
+              <label class="pl-mode-choice {{#if modeCustom}}selected{{/if}}"><input type="radio" name="plMode" value="custom" data-control="mode" {{#if modeCustom}}checked{{/if}}/><strong><i class="fas fa-sliders-h"></i> Custom Setup</strong><small>Choose category, power tier and options before the progressive rolls begin.</small></label>
+            </div>
+            {{#if modeFull}}<p class="pl-note">Fully Guided uses the configurable supplementary tier, equipment-type and material probabilities under Party Members → GM Controls. Source-table rolls still follow the original spreadsheet.</p>{{/if}}
+            {{#if hasPresets}}<div class="pl-preset-row"><label>Shared preset<select data-control="preset"><option value="">Select preset…</option>{{#each presets}}<option value="{{id}}">{{name}}</option>{{/each}}</select></label><button type="button" data-action="apply-preset"><i class="fas fa-magic"></i> Apply</button>{{#if isGM}}<button type="button" data-action="remove-preset" title="Remove selected preset"><i class="fas fa-trash-alt"></i></button>{{/if}}</div>{{/if}}
+            {{#if isGM}}<button type="button" class="pl-small-action" data-action="save-preset"><i class="fas fa-bookmark"></i> Save current setup as a shared preset</button>{{/if}}
+            {{#if modeCustom}}
+            <div class="pl-formgrid">
+              <label>Category<select data-control="category">{{#each categories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label>
+              <label>Power Tier<select data-control="tier">{{#each tiers}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label>
+              <label>Subtier<select data-control="grade">{{#each grades}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label>
+            </div>
+            <div class="pl-optionrow"><label>Weapon type<select data-control="weaponMode">{{#each weaponModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label><label>Armor / Shield type<select data-control="armorMode">{{#each armorModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label></div>
+            {{/if}}
+            <label class="pl-check"><input type="checkbox" data-control="add" {{#if add}}checked{{/if}}> Add the final item to the Party Stash</label>
+            <button type="button" class="pl-primary pl-start-button" data-action="wizard-start" {{#unless canRoll}}disabled{{/unless}} {{#unless gmActive}}disabled{{/unless}} {{#if busy}}disabled{{/if}}><i class="fas fa-play"></i> START A NEW ROLL SESSION <i class="fas fa-arrow-right"></i></button>
+          {{/if}}
+          {{#unless canRoll}}<p class="pl-alert">Player rolls are disabled in this world.</p>{{/unless}}
+        </section>
+        <aside class="pl-roll-feed" aria-label="Live roll history">
+          <div class="pl-feed-head"><span><i class="fas fa-stream"></i> LIVE ROLL LOG</span><div class="pl-feed-tools">{{#if wizard}}<small>{{wizard.events.length}} EVENTS</small>{{#if canManage}}<button type="button" data-action="wizard-clear-log" title="Clear visible events, keep the full audit trail"><i class="fas fa-eraser"></i> Clear log</button>{{/if}}{{else}}<small>WAITING</small>{{/if}}</div></div>
+          {{#if wizard}}
+            {{#if wizard.lastRoll}}
+              <div class="pl-last-roll"><span>LAST DIE RESULT</span><div><i class="fas fa-dice-d20"></i><strong>{{wizard.lastRoll.roll}}</strong><small>{{wizard.lastRoll.label}}</small></div></div>
+            {{/if}}
+            <ol class="pl-roll-timeline" aria-live="polite" aria-label="Roll steps">
+              {{#each wizard.events}}
+                <li class="{{#if latest}}is-latest{{/if}}"><span class="pl-timeline-index">{{id}}</span><div class="pl-timeline-content"><span>{{text}}</span>{{#if hasRoll}}<strong class="pl-timeline-die">{{roll}}</strong>{{/if}}</div></li>
+              {{/each}}
+            </ol>
+            {{#if wizard.active}}<div class="pl-feed-next"><i class="fas fa-arrow-right"></i> Step {{wizard.step}} is ready. Roll from the panel on the left.</div>{{/if}}
+          {{else}}
+            <div class="pl-feed-empty"><i class="fas fa-scroll"></i><strong>Your next discovery starts here.</strong><p>Start a session to reveal every die roll, table result, and follow-up step for the whole party.</p></div>
+          {{/if}}
+        </aside>
+      </div>
+      <label class="pl-roll-animation-option"><input type="checkbox" data-control="rollAnimations" {{#if rollAnimations}}checked{{/if}}> Animate roll button while Foundry resolves the die (client-only)</label>
+      <div class="pl-stats"><div><strong>{{stats.total}}</strong><small>Roll tables</small></div><div><strong>{{stats.entries}}</strong><small>Possible entries</small></div><div><strong>{{stats.links}}</strong><small>Original references</small></div></div>
+      <section class="pl-panel pl-soft pl-explainer"><h3>PF1e Item Integration</h3><p>Potions, scrolls, and wands roll for spell level and then select a compendium spell. The module attempts to use the native PF1e consumable converter. Weapons, armor, and shields use a base item and numerical enhancements. Unhandled magical properties, special materials, and prices are recorded for GM review rather than applying unverified effects.</p></section>
+    {{/if}}
+    {{#if onTables}}
+      <div class="pl-panel pl-explorer">
+        <h3><i class="fas fa-scroll"></i> Explore Roll Tables</h3>
+        <div class="pl-filterrow"><label>Search tables<input data-control="tablesSearch" value="{{tableSearch}}" placeholder="Ex.: Lesser Minor, Ring, Belt..."/></label><label>Roll Table<select data-control="section">{{#each allSections}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label></div>
+        {{#if selected}}
+        <div class="pl-section-bar"><div><strong>{{selected.name}}</strong><small>{{selected.category}} · {{selected.buckets.length}} result groups</small></div>{{#if isGM}}<button data-action="roll-section"><i class="fas fa-dice"></i> Roll this table</button>{{/if}}</div>
+        {{#if selected.selection.length}}<div class="pl-bucket-label">Original distribution: {{#each selected.selection}}<span>{{name}}: {{min}}–{{max}}</span>{{/each}}</div>{{/if}}
+        <div class="pl-scroll"><table class="pl-table"><thead><tr><th>Bucket</th><th>d100</th><th>Item</th><th>Price</th><th>Source</th></tr></thead><tbody>{{#each tableRows}}<tr><td>{{bucket}}</td><td class="pl-numerical">{{range}}</td><td>{{name}}</td><td>{{#if price}}{{price}}{{else}}—{{/if}}</td><td>{{#if external}}<a href="{{external}}" target="_blank" rel="noopener noreferrer" title="Open original reference"><i class="fas fa-external-link-alt"></i></a>{{else}}—{{/if}}</td></tr>{{/each}}</tbody></table></div>
+        <div class="pl-pager"><button data-action="prev-table" {{#unless tableHasPrev}}disabled{{/unless}}><i class="fas fa-chevron-left"></i> Previous</button> Page {{tablePage}} of {{tablePages}} <button data-action="next-table" {{#unless tableHasNext}}disabled{{/unless}}>Next <i class="fas fa-chevron-right"></i></button></div>
+        {{/if}}
+      </div>
+    {{/if}}
+    {{#if onRaw}}
+      <section class="pl-panel">
+        <h3><i class="fas fa-table"></i> Original Spreadsheet</h3>
+        <p class="pl-note">All 14 worksheets are available for reference, including auxiliary spell tables, spellbooks, and charge pricing. Percentage ranges interpreted as dates by Excel are shown as ranges (e.g., 01–08).</p>
+        <div class="pl-filterrow"><label>Worksheet<select data-control="rawSheet">{{#each rawSheets}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label><label>Filter contents<input data-control="rawSearch" placeholder="Text, item, or spell" value="{{rawSearch}}"/></label></div>
+        <div class="pl-scroll pl-raw-scroll"><table class="pl-table pl-raw"><thead><tr><th>Row</th><th>Spreadsheet contents (column: value)</th></tr></thead><tbody>{{#each rawRows}}<tr><td class="pl-numerical">{{r}}</td><td><div class="pl-cells">{{#each cells}}<span class="pl-cell"><small>{{col}}</small>{{#if url}}<a href="{{url}}" target="_blank" rel="noopener noreferrer">{{text}} <i class="fas fa-external-link-alt"></i></a>{{else}}{{text}}{{/if}}</span>{{/each}}</div></td></tr>{{/each}}</tbody></table></div>
+        <div class="pl-pager"><button data-action="prev-raw" {{#unless rawHasPrev}}disabled{{/unless}}>Previous</button> Page {{rawPage}} of {{rawPages}} <button data-action="next-raw" {{#unless rawHasNext}}disabled{{/unless}}>Next</button></div>
+      </section>
+    {{/if}}
+    {{#if onStash}}
+      <section class="pl-panel pl-stash">
+        <div class="pl-section-bar"><div><h3><i class="fas fa-box-open"></i> {{#if hasStash}}{{storeName}}{{else}}Party Stash not configured{{/if}}</h3><small>Persistent inventory stored in a dedicated world Actor</small></div>{{#if isGM}}{{#unless hasStash}}<button class="pl-primary" data-action="init"><i class="fas fa-plus"></i> Create stash</button>{{else}}<button data-action="manual"><i class="fas fa-plus"></i> New item</button><button data-action="audit-stash" title="Scan stash items without changing them"><i class="fas fa-stethoscope"></i> Check Stash</button><button data-action="repair-stash" title="Repair compatible legacy item data in stash only"><i class="fas fa-wrench"></i> Repair Legacy</button><button data-action="audit-party" title="Read-only scan of linked party inventories"><i class="fas fa-shield-alt"></i> Check Party</button><button data-action="actor"><i class="fas fa-user"></i> Open Actor</button>{{/unless}}{{/if}}</div>
+        {{#if hasStash}}
+        <div class="pl-filterrow"><label>Search items<input data-control="stashSearch" value="{{stashSearch}}" placeholder="Name / keyword" /></label><label>Category<select data-control="stashType">{{#each stashTypes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>Review<select data-control="stashReview">{{#each stashReviews}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>Sort by<select data-control="stashSort">{{#each stashSorts}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label></div>
+        <div class="pl-filterrow"><label>Recipient for withdrawals and claims<select data-control="target">{{#each actors}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{#if isGM}}<button type="button" data-action="undo-transfer" {{#unless canUndo}}disabled{{/unless}} title="Reverses only an unchanged transfer"><i class="fas fa-undo"></i> Undo last transfer {{lastTransferLabel}}</button>{{/if}}</div>
+        {{#if hasParty}}<div class="pl-quick-send"><strong>Quick send:</strong><small>{{#if selectedItemName}}Selected: {{selectedItemName}}{{else}}Choose an item below, then choose a character.{{/if}}</small>{{#each partyMembers}}<button type="button" data-action="quick-send" data-id="{{id}}" {{#unless ../selectedItemName}}disabled{{/unless}} title="Send selected item to {{name}}"><img src="{{img}}" alt=""/>{{name}}</button>{{/each}}</div>{{/if}}
+        {{#if hasPendingClaims}}<section class="pl-claims"><h4><i class="fas fa-hand-paper"></i> Pending Claims</h4>{{#each currentClaims}}<div class="pl-claim-row"><span><strong>{{who}}</strong> requests {{quantity}}× {{itemName}} for <strong>{{actorName}}</strong></span>{{#if ../isGM}}<button data-action="approve-claim" data-id="{{id}}"><i class="fas fa-check"></i> Approve</button><button data-action="deny-claim" data-id="{{id}}"><i class="fas fa-times"></i> Reject</button>{{/if}}</div>{{/each}}</section>{{/if}}
+        <div class="pl-dropzone"><i class="fas fa-hand-point-down"></i><strong>Drag items from a character sheet or compendium into this area.</strong><span>From a character: transfers the item. From a compendium: creates a copy. Drag from the stash onto a character sheet to withdraw.</span></div>
+        <div class="pl-scroll"><table class="pl-table pl-inventory"><thead><tr><th>Item (draggable)</th><th>Qty.</th><th>Price</th><th>Review</th><th>Reference</th><th>Actions</th></tr></thead><tbody>{{#each stashItems}}<tr class="pl-draggable" draggable="true" data-id="{{id}}"><td class="pl-iname"><img src="{{img}}" alt=""/><div><a href="#" class="pl-item-name" data-action="inspect" data-id="{{id}}">{{name}}</a><small>{{kind}} · {{#if native}}Native PF1e{{else}}Reference-only{{/if}}{{#if origin}} · {{origin}}{{/if}}</small></div></td><td class="pl-numerical">{{quantity}}</td><td>{{price}}</td><td><span class="pl-review-status pl-review-{{review}}">{{review}}</span></td><td>{{#if url}}<a href="{{url}}" target="_blank" rel="noopener noreferrer" title="Open original source"><i class="fas fa-external-link-alt"></i></a>{{else}}—{{/if}}</td><td class="pl-actions"><button data-action="sheet" data-id="{{id}}" title="Open item sheet"><i class="fas fa-eye"></i></button><button data-action="quick-item" data-id="{{id}}" title="Select for quick transfer" class="{{#if selected}}is-selected{{/if}}"><i class="fas fa-crosshairs"></i></button>{{#if ../canClaim}}<button data-action="claim-item" data-id="{{id}}" title="Claim for selected character"><i class="fas fa-hand-paper"></i></button>{{/if}}{{#if ../canWithdraw}}<button data-action="take" data-id="{{id}}" title="Transfer to selected Actor" {{#unless ../hasActors}}disabled{{/unless}}><i class="fas fa-arrow-right"></i></button>{{/if}}{{#if ../isGM}}<button data-action="edit-item" data-id="{{id}}" title="Quick PF1e item editor"><i class="fas fa-edit"></i></button><button data-action="map-item" data-id="{{id}}" title="Teach compendium mapping"><i class="fas fa-link"></i></button>{{#unless native}}<button data-action="link" data-id="{{id}}" title="Replace with matched compendium item"><i class="fas fa-sync"></i></button>{{/unless}}<button data-action="delete" data-id="{{id}}" title="Delete from stash"><i class="fas fa-trash"></i></button>{{/if}}</td></tr>{{else}}<tr><td colspan="6" class="pl-empty">No items match this search. Generate loot or drag items into the stash.</td></tr>{{/each}}</tbody></table></div>
+        {{else}}
+        <div class="pl-empty">{{#if isGM}}Select <strong>Create stash</strong> to create a dedicated Actor and enable the shared inventory.{{else}}The GM must open the module and create the Party Stash.{{/if}}</div>
+        {{/if}}
+      </section>
+    {{/if}}
+    {{#if onParty}}
+      <section class="pl-panel"><h3><i class="fas fa-user-friends"></i> Linked Party Actors</h3><p class="pl-note">Pinned members stay visible above every section. Only linked Actors can move items to or from the Party Stash; ownership permissions still apply.</p>
+      <div class="pl-roster-summary"><span><i class="fas fa-user-check"></i> {{partyCount}} party members linked</span>{{#if isGM}}<button type="button" data-action="party-editor"><i class="fas fa-chevron-down"></i> {{#if showRosterEditor}}Hide character selection{{else}}Edit character selection{{/if}}</button>{{/if}}</div>
+      {{#if hasParty}}<div class="pl-roster-chips">{{#each partyMembers}}<button type="button" data-action="party-open" data-id="{{id}}" {{#unless canOpen}}disabled{{/unless}}><img src="{{img}}" alt=""/><span>{{name}}</span></button>{{/each}}</div>{{else}}<p class="pl-note">No character is linked yet.</p>{{/if}}
+      {{#if hasPartyInventory}}<div class="pl-party-inventory-overview"><h4><i class="fas fa-th-list"></i> Party Inventory Overview</h4><p class="pl-note">Only Actors you may view are listed. Expand a member for an item summary; use Quick Transfer to select them as a recipient in the stash.</p><div class="pl-party-inventory-grid">{{#each partyInventory}}<details><summary><img src="{{img}}" alt=""/><strong>{{name}}</strong><span>{{count}} items</span></summary><div class="pl-party-inventory-items">{{#each items}}<div><img src="{{img}}" alt=""/><span>{{name}}</span><small>×{{qty}}</small></div>{{/each}}</div><button data-action="quick-target" data-id="{{id}}"><i class="fas fa-arrow-right"></i> Set as stash recipient</button></details>{{/each}}</div></div>{{/if}}
+      {{#if isGM}}{{#if showRosterEditor}}
+      <div class="pl-party-list">{{#each partyOptions}}<label class="pl-party-member"><input type="checkbox" value="{{id}}" data-party-actor {{#if checked}}checked{{/if}}><span><strong>{{name}}</strong><small>Actor: {{type}}</small></span></label>{{else}}<p>No Actors found.</p>{{/each}}</div>
+      <button class="pl-primary" data-action="save-party"><i class="fas fa-save"></i> Save Party Members & Hide List</button>
+      {{/if}}{{/if}}
+      {{#if isGM}}
+      <section class="pl-gm-controls"><h3><i class="fas fa-cogs"></i> GM Controls</h3>
+        <p class="pl-note">These settings apply to new rolls and party actions. They do not change the original spreadsheet ranges.</p>
+        <h4>Supplemental Treasure Distributions</h4>
+        <div class="pl-settings-grid"><label>Minor weight<input type="number" data-rule="minor" min="0" max="1000" value="{{tierMinor}}"/></label><label>Medium weight<input type="number" data-rule="medium" min="0" max="1000" value="{{tierMedium}}"/></label><label>Major weight<input type="number" data-rule="major" min="0" max="1000" value="{{tierMajor}}"/></label><label>Lesser chance (%)<input type="number" data-rule="lesserChance" min="0" max="100" value="{{treasureRules.lesserChance}}"/></label><label>Ranged chance (%)<input type="number" data-rule="rangedChance" min="0" max="100" value="{{treasureRules.rangedChance}}"/></label><label>Shield chance (%)<input type="number" data-rule="shieldChance" min="0" max="100" value="{{treasureRules.shieldChance}}"/></label><label>Special material chance (%)<input type="number" data-rule="specialMaterialChance" min="0" max="100" value="{{treasureRules.specialMaterialChance}}"/></label></div>
+        <button data-action="save-rules"><i class="fas fa-save"></i> Save Roll Distribution</button>
+        <h4>Player Permissions & Claims</h4>
+        <div class="pl-check-grid"><label><input type="checkbox" data-policy="deposit" {{#if policy.deposit}}checked{{/if}}/> Players may deposit</label><label><input type="checkbox" data-policy="withdraw" {{#if policy.withdraw}}checked{{/if}}/> Players may withdraw</label><label><input type="checkbox" data-policy="claim" {{#if policy.claim}}checked{{/if}}/> Players may claim items</label><label><input type="checkbox" data-policy="showPartyInventory" {{#if policy.showPartyInventory}}checked{{/if}}/> Show viewable party inventories</label><label>Claim behavior<select data-policy="claimMode"><option value="approval" {{#if claimApproval}}selected{{/if}}>GM approval required</option><option value="free" {{#unless claimApproval}}selected{{/unless}}>Instant transfer (with permissions)</option></select></label></div>
+        <button data-action="save-permissions"><i class="fas fa-save"></i> Save Permissions</button>
+        <h4>Backup & Restore</h4><p class="pl-note">Export a world backup before major changes. Restore creates a new stash and keeps the previous stash Actor untouched.</p>
+        <div class="pl-optionrow"><button data-action="export-backup"><i class="fas fa-download"></i> Export World Backup (JSON)</button><button data-action="restore-backup" class="pl-danger"><i class="fas fa-upload"></i> Restore Backup Into New Stash</button></div>
+      </section>{{/if}}
+      </section>
+    {{/if}}
+    {{#if onTheme}}
+      <section class="pl-panel"><h3><i class="fas fa-palette"></i> Theme & Colors</h3><p class="pl-note">Appearance is saved per user through Foundry client settings. It does not affect other players' themes.</p>
+      <label class="pl-inline-field">Theme preset<select data-control="themePreset">{{#each themeChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+      <div class="pl-color-grid">{{#each themeColors}}<label><span>{{label}}</span><input type="color" data-theme-color="{{key}}" value="{{value}}"/></label>{{/each}}</div>
+      <button class="pl-primary" data-action="save-theme"><i class="fas fa-save"></i> Apply Custom Colors</button>
+      </section>
+    {{/if}}
+    {{#if onHistory}}
+      <section class="pl-panel">
+        <div class="pl-section-bar pl-history-heading">
+          <div><h3><i class="fas fa-history"></i> Party History</h3><small>{{historyCount}} stored · {{historyFilteredCount}} matching · Page {{historyPage}}/{{historyPages}}</small></div>
+          {{#if isGM}}<button type="button" class="pl-danger" data-action="clear-party-history" {{#unless hasHistory}}disabled{{/unless}} title="Permanently clear the shared stash operation history"><i class="fas fa-trash-alt"></i> Clear Party History</button>{{/if}}
+        </div>
+        <p class="pl-note">The latest 120 stash operations are kept on the shared Actor. Only the GM can erase them. Session traces and chat messages are separate.</p>
+        <div class="pl-filterrow"><label>Search player, action or item<input data-control="historySearch" value="{{historySearch}}" placeholder="Search history"/></label><label>Action<select data-control="historyAction">{{#each historyActions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{#if isGM}}<button type="button" data-action="export-history"><i class="fas fa-file-csv"></i> Export filtered CSV</button>{{/if}}</div>
+        <div class="pl-scroll"><table class="pl-table"><thead><tr><th>Date</th><th>Player</th><th>Action</th><th>Description</th></tr></thead><tbody>{{#each history}}<tr><td>{{at}}</td><td>{{who}}</td><td>{{action}}</td><td>{{detail}}{{#if hasMeta}}<details class="pl-history-meta"><summary>Details</summary><code>{{meta}}</code></details>{{/if}}</td></tr>{{else}}<tr><td colspan="4" class="pl-empty">No matching operations.</td></tr>{{/each}}</tbody></table></div>
+        <div class="pl-pager"><button data-action="history-prev" {{#unless historyPrev}}disabled{{/unless}}><i class="fas fa-chevron-left"></i> Previous</button> Page {{historyPage}} of {{historyPages}} <button data-action="history-next" {{#unless historyNext}}disabled{{/unless}}>Next <i class="fas fa-chevron-right"></i></button></div>
+      </section>
+    {{/if}}
+  </main>
+  <footer class="pl-footer"><span><i class="fas fa-shield-alt"></i> Transfers are checked against Actor permissions and processed by the GM</span><span>v0.5.0 · PF1e 10.8</span></footer>
+    </div>
+  </div>
+</div>
